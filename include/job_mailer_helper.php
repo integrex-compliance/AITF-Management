@@ -8,20 +8,10 @@ if (!function_exists('loadJobMailer')) {
             return true;
         }
 
-        $candidates = [
-            __DIR__ . '/../PHPMailer/PHPMailerAutoload.php',
-            __DIR__ . '/../phpmailer/PHPMailerAutoload.php',
-            __DIR__ . '/../PHPMailerAutoload.php'
-        ];
+        require_once __DIR__ . '/invoice_mail_helper.php';
+        aitfLoadPHPMailer();
 
-        foreach ($candidates as $path) {
-            if (file_exists($path)) {
-                require_once $path;
-                return class_exists('PHPMailer');
-            }
-        }
-
-        return false;
+        return class_exists('PHPMailer');
     }
 }
 

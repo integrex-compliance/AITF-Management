@@ -13,7 +13,8 @@ try {
     }
 
     require_once './dbConnect.php';
-    require_once __DIR__ . '/PHPMailer/PHPMailerAutoload.php';
+    require_once __DIR__ . '/include/invoice_mail_helper.php';
+    aitfLoadPHPMailer();
     require_once __DIR__ . '/include/env_helper.php';
 
     $customerId = isset($_POST['customer']) ? (int) $_POST['customer'] : 0;

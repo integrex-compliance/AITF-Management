@@ -1,7 +1,7 @@
 <?php
 
-require_once 'tcpdf_include.php';
-include 'dbConnect.php';
+require_once __DIR__ . '/tcpdf_include.php';
+require_once __DIR__ . '/dbConnect.php';
 
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 if ($id <= 0 || !isset($db)) {
@@ -15,7 +15,7 @@ try {
     $stmt->bindParam(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
     $application = $stmt->fetch(PDO::FETCH_ASSOC);
-} catch (Exception $e) {
+} catch (Throwable $e) {
     $application = false;
 }
 
@@ -23,9 +23,15 @@ if (!$application) {
     die('Application not found.');
 }
 
-class ApplicationFormPDF extends TCPDF
-{
-    protected $tcpdflink = false;
+if (!class_exists('ApplicationFormPDF', false)) {
+    class ApplicationFormPDF extends TCPDF
+    {
+        protected $tcpdflink = false;
+
+        public function Error($msg)
+        {
+            throw new RuntimeException('Application PDF: ' . $msg);
+        }
 
     public function Header()
     {
@@ -65,6 +71,7 @@ class ApplicationFormPDF extends TCPDF
             $this->Cell(0, 6, 'Page ' . $this->getPage(), 0, 0, 'C');
         }
     }
+}
 }
 
 $pdf = new ApplicationFormPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);

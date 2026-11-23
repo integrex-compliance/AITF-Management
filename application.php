@@ -144,10 +144,10 @@ if (isset($db)) {
         foreach ($alterColumns as $sql) {
             try {
                 $db->exec($sql);
-            } catch (Exception $ignored) {
+            } catch (Throwable $ignored) {
             }
         }
-    } catch (Exception $e) {
+    } catch (Throwable $e) {
     }
 
     if (strtoupper($_SERVER['REQUEST_METHOD']) === 'POST' && isset($_POST['public_audit_application'])) {
@@ -602,24 +602,31 @@ if (isset($db)) {
 
                     // Send notification emails (admin + applicant)
                     try {
-                        if (!class_exists('PHPMailer')) {
-                            require __DIR__ . '/PHPMailer/PHPMailerAutoload.php';
-                        }
+                        require_once __DIR__ . '/include/invoice_mail_helper.php';
+                        aitfLoadPHPMailer();
 
                         // Generate PDF for attachment
                         $pdfContent = '';
                         $pdfFilename = 'Application_Form_' . ($insertedId ?: time()) . '.pdf';
                         if ($insertedId > 0) {
-                            $oldGet = $_GET;
-                            $_GET['id'] = $insertedId;
-                            if (!defined('ATTACH_PDF')) {
-                                define('ATTACH_PDF', true);
+                            try {
+                                $oldGet = $_GET;
+                                $_GET['id'] = $insertedId;
+                                if (!defined('ATTACH_PDF')) {
+                                    define('ATTACH_PDF', true);
+                                }
+                                $pdfResult = include __DIR__ . '/downloadOnlineApplication.php';
+                                if (is_string($pdfResult) && $pdfResult !== '') {
+                                    $pdfContent = $pdfResult;
+                                }
+                                $_GET = $oldGet;
+                            } catch (Throwable $pdfEx) {
+                                error_log('Audit application PDF generation fail for ID ' . $insertedId . ': ' . $pdfEx->getMessage());
+                                $pdfContent = '';
+                                if (isset($oldGet)) {
+                                    $_GET = $oldGet;
+                                }
                             }
-                            $pdfResult = include __DIR__ . '/downloadOnlineApplication.php';
-                            if (is_string($pdfResult) && $pdfResult !== '') {
-                                $pdfContent = $pdfResult;
-                            }
-                            $_GET = $oldGet;
                         }
 
                         $supportAttachmentSummary = 'None uploaded';
@@ -766,13 +773,17 @@ if (isset($db)) {
                                 $clientMail->smtpClose();
                             }
                         }
-                    } catch (Exception $mailEx) {
+                    } catch (Throwable $mailEx) {
+                        error_log('Audit application email dispatch fail: ' . $mailEx->getMessage() . ' in ' . $mailEx->getFile() . ':' . $mailEx->getLine());
                         // Mail failures should not block submission
                     }
 
-                    header('Location: application.php?submitted=1');
+                    $isFormSlug = (isset($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'], 'application-form') !== false);
+                    $redirectUrl = $isFormSlug ? 'application-form?submitted=1' : 'application.php?submitted=1';
+                    header('Location: ' . $redirectUrl);
                     exit;
-                } catch (Exception $e) {
+                } catch (Throwable $e) {
+                    error_log('Audit application submission error: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
                     $error_message = 'There was a problem submitting your application. Please try again later.';
                 }
             }
@@ -782,7 +793,7 @@ if (isset($db)) {
     try {
         $stmt = $db->query("SELECT id, org_name, contact_person, email, phone, DATE_FORMAT(created_at, '%d-%m-%Y %H:%i') AS created_at FROM online_audit_applications ORDER BY created_at DESC LIMIT 50");
         $applications = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    } catch (Exception $e) {
+    } catch (Throwable $e) {
         $applications = [];
     }
 }

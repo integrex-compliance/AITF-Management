@@ -79,7 +79,7 @@ RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/+(?:public_html/)?validation\.php[\s\?] 
 RewriteRule ^ %{ENV:BASE}certificate-validation [R=301,L]
 
 RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/+(?:public_html/)?application\.php[\s\?] [NC]
-RewriteRule ^ %{ENV:BASE}application-form [R=301,L]
+RewriteRule ^ %{ENV:BASE}application-form [R=301,L,QSA]
 
 RewriteCond %{REQUEST_METHOD} !POST
 RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/+(?:public_html/)?(?:fill_nc_closing_form|fill-nc-closing-form)(?:\.php)?[\s\?] [NC]
