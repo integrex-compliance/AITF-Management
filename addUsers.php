@@ -17,7 +17,6 @@
 
     $allUser = "SELECT * FROM user WHERE is_deleted = '0'";
     $statement = $db->prepare($allUser);
-    $statement->bindParam(':userId', $_SESSION['id']);
     $statement->execute();
     $allUserList = $statement->fetchAll();
 

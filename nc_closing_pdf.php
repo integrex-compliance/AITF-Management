@@ -1,4 +1,4 @@
-c<?php
+<?php
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -53,12 +53,23 @@ $pdf->AddPage();
 $logoImgHtml = file_exists($logoPath) ? '<img src="'.$logoPath.'" style="height:45px; width:auto;">' : '<b>AITF</b>';
 
 $sigImgHtml = '<span style="font-size: 8pt; color: #555;">Online Submission<br>(Duly signature not required)</span>';
-$sigFileCandidate = $submission['signature_image'] ?? $submission['signature_image_path'] ?? '';
+$sigFileCandidate = !empty($submission['signature_image'])
+    ? $submission['signature_image']
+    : ($submission['signature_image_path'] ?? '');
 if (!empty($sigFileCandidate)) {
-    $abs_sig_path = __DIR__ . '/' . $sigFileCandidate;
-    $abs_sig_path_fwd = str_replace('\\', '/', $abs_sig_path);
-    if (file_exists($abs_sig_path) || file_exists($abs_sig_path_fwd)) {
-        $sigImgHtml = '<img src="' . $abs_sig_path . '" style="height: 60px; width: auto;">';
+    $abs_sig_path = str_replace('\\', '/', __DIR__ . '/' . $sigFileCandidate);
+    $sigImgHtml = '<span style="font-size: 8pt; color: #555;">Signature file unavailable.<br>Please check the uploaded file.</span>';
+    if (is_file($abs_sig_path) && is_readable($abs_sig_path)) {
+        $sigExtension = strtolower(pathinfo($abs_sig_path, PATHINFO_EXTENSION));
+        // The upload form accepts PDF signatures, which TCPDF cannot render as images.
+        if ($sigExtension === 'pdf') {
+            $sigImgHtml = '<span style="font-size: 8pt; color: #555;">Signature uploaded as PDF.<br>View Signature PDF in the NC Closing form.</span>';
+        } elseif (in_array($sigExtension, ['jpg', 'jpeg', 'png'], true)) {
+            $sigImageInfo = @getimagesize($abs_sig_path);
+            if ($sigImageInfo !== false && in_array($sigImageInfo[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) {
+                $sigImgHtml = '<img src="' . ncUpdH($abs_sig_path) . '" style="height: 60px; width: auto;">';
+            }
+        }
     }
 }
 

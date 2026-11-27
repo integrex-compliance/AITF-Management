@@ -246,7 +246,7 @@ if ($isCustom && ($bodyIntro !== '' || $bodyClosing !== '' || $rawBody !== '')) 
         . '<p>We kindly request you to clear the outstanding balance at your earliest convenience. You may transfer the amount via NEFT / RTGS / IMPS to our company account details below:</p>'
         . $bankBoxHtml
         . '<p>If the payment has already been initiated or processed, please share the transaction confirmation / UTR details with us so that our accounts team can reconcile your ledger.</p>'
-        . '<p>Should you have any queries or require copies of the invoices, please feel free to contact us.</p>'
+        . '<p>Should you have any queries please feel free to contact us.</p>'
         . '<p>Thank you for your prompt attention and cooperation.</p>'
         . '<div class="footer-section">'
         . '<p style="margin:0 0 4px 0;"><strong>Best Regards,</strong></p>'
