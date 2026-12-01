@@ -800,7 +800,7 @@ $indianGstStates = array(
                                                     </div>
                                                     <div class="col-sm-4 form-group float-label-control" style="padding-top: 10px;">
                                                         <label for="">Amount</label> 
-                                                        <input type="number" min="1" name="finalInvoiceServiceAmt[]" class="form-control form-group finalInvoiceServiceAmt" id="finalInvoiceServiceAmt" placeholder="Amount">
+                                                        <input type="number" min="0" name="finalInvoiceServiceAmt[]" class="form-control form-group finalInvoiceServiceAmt" id="finalInvoiceServiceAmt" placeholder="Amount">
                                                     </div>
                                                 </div>-->
                     </div>
@@ -2120,7 +2120,8 @@ $indianGstStates = array(
                     var q = parseFloat($r.find('.finalInvoiceServiceQty').val()) || 0;
                     var r = parseFloat($r.find('.finalInvoiceServiceRate').val()) || 0;
                     var a = (typeof round2 === 'function') ? round2(q * r) : Math.round(q * r * 100) / 100;
-                    $r.find('.finalInvoiceServiceAmt').val(a > 0 ? a : '');
+                    var hasQtyRate = $r.find('.finalInvoiceServiceQty').val() !== '' && $r.find('.finalInvoiceServiceRate').val() !== '';
+                    $r.find('.finalInvoiceServiceAmt').val(hasQtyRate ? a : '');
                     sum += a;
                 });
             } else {
@@ -2129,23 +2130,23 @@ $indianGstStates = array(
                 });
             }
             sum = (typeof round2 === 'function') ? round2(sum) : Math.round(sum * 100) / 100;
-            $(".finalNetPrice").val(sum > 0 ? sum : '');
+            $(".finalNetPrice").val(sum);
             
             var taxtype = $("input[name=finalTaxtype]:checked").val() || "CGST & SGST";
             if (taxtype === "IGST") {
                 var igst = (typeof round2 === 'function') ? round2(sum * 0.18) : Math.round(sum * 0.18 * 100) / 100;
-                $(".finaligst").val(igst > 0 ? igst : '');
+                $(".finaligst").val(igst);
                 $(".finalcgst").val("");
                 $(".finalsgst").val("");
             } else {
                 var cgst = (typeof round2 === 'function') ? round2(sum * 0.09) : Math.round(sum * 0.09 * 100) / 100;
                 var sgst = (typeof round2 === 'function') ? round2(sum * 0.09) : Math.round(sum * 0.09 * 100) / 100;
-                $(".finalcgst").val(cgst > 0 ? cgst : '');
-                $(".finalsgst").val(sgst > 0 ? sgst : '');
+                $(".finalcgst").val(cgst);
+                $(".finalsgst").val(sgst);
                 $(".finaligst").val("");
             }
             
-            if (sum > 0) {
+            if (sum >= 0) {
                 $(".fianlInvoiceGenerate").removeAttr('disabled').prop('disabled', false);
             }
             return sum;
@@ -2161,8 +2162,11 @@ $indianGstStates = array(
 
         $(document).on("click", ".fianlInvoiceGenerate", function (e) {
             var sum = calculateFinalInvoiceGstNow();
-            if (sum <= 0) {
-                alert('Please enter service amount before generating invoice.');
+            var hasAmount = $('.finalInvoiceServiceAmt').filter(function () {
+                return String($(this).val()).trim() !== '';
+            }).length > 0;
+            if (!hasAmount || !isFinite(sum) || sum < 0) {
+                alert('Please enter a service amount of 0 or more before generating invoice.');
                 if (e && e.preventDefault) e.preventDefault();
                 return false;
             }
@@ -2748,9 +2752,9 @@ $indianGstStates = array(
 
         function buildProformaServiceRowHtml(isFirst, includeQtyRate, service, qty, rate, amount) {
             var svc = service || '';
-            var q = qty || '';
-            var r = rate || '';
-            var a = amount || '';
+            var q = qty == null ? '' : qty;
+            var r = rate == null ? '' : rate;
+            var a = amount == null ? '' : amount;
             if (includeQtyRate) {
                 if (a === '' && q !== '' && r !== '') {
                     a = round2(round2(q) * round2(r));
@@ -2859,9 +2863,9 @@ $indianGstStates = array(
 
         function buildFinalServiceRowHtml(includeQtyRate, service, qty, rate, amount) {
             var svc = service || '';
-            var q = qty || '';
-            var r = rate || '';
-            var a = amount || '';
+            var q = qty == null ? '' : qty;
+            var r = rate == null ? '' : rate;
+            var a = amount == null ? '' : amount;
             if (includeQtyRate) {
                 if (a === '' && q !== '' && r !== '') {
                     a = round2(round2(q) * round2(r));

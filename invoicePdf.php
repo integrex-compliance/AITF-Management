@@ -279,7 +279,7 @@ if (isset($_POST['invoiceId']) && !empty($_POST['invoiceId'])) {
         $total_amt = round($netPrice + $igstVal, 2);
         $gsts = '<tr><td colspan="2" style="text-align:right">IGST@18%</td><td> ' . moneyFormat2($igstVal) . '/- </td></tr>';
     }
-} else if (isset($_POST['netPrice']) && !empty($_POST['netPrice'])) {
+} else if (isset($_POST['netPrice']) && trim((string) $_POST['netPrice']) !== '' && is_numeric($_POST['netPrice'])) {
     $netPriceVal = moneyRound($_POST['netPrice']);
     if (isset($_POST['invoiceService'], $_POST['invoiceServiceAmt']) && is_array($_POST['invoiceService']) && is_array($_POST['invoiceServiceAmt'])) {
         $serviceSumVal = 0.0;

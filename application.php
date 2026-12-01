@@ -247,8 +247,27 @@ if (isset($db)) {
         $email = getOnlineAuditPostValue('email');
         $turnstileToken = trim($_POST['cf-turnstile-response'] ?? '');
 
+        $mandatoryApplicationFields = [
+            'scope_requirement' => 'Scope / Activity to be certified',
+            'employee_structure' => 'Employee structure',
+            'org_type' => 'Organization type',
+            'major_customers' => 'Major customers',
+            'main_products' => 'Main products',
+            'raw_materials' => 'Main raw materials used or processed',
+            'operations' => 'Operations involved',
+            'external_processes' => 'Processes provided by external sources'
+        ];
+        $missingApplicationFields = [];
+        foreach ($mandatoryApplicationFields as $field => $label) {
+            if (!isset($_POST[$field]) || !is_string($_POST[$field]) || trim($_POST[$field]) === '') {
+                $missingApplicationFields[] = $label;
+            }
+        }
+
         if ($org_name === '' || $contact_person === '' || $phone === '' || $email === '') {
-            $error_message = 'Please fill in all required fields marked with *.';
+            $error_message = 'Please fill mandatory fields first. Complete all fields marked with *.';
+        } elseif ($missingApplicationFields) {
+            $error_message = 'Please fill mandatory fields first. Missing: ' . implode(', ', $missingApplicationFields) . '.';
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $error_message = 'Please enter a valid email address.';
         } elseif (empty($_POST['declaration_confirmed'])) {
@@ -2566,8 +2585,8 @@ if (isset($_GET['submitted']) && $_GET['submitted'] === '1') {
                                         </div>
 
                                         <div class="col-md-12 form-group" style="margin-bottom: 0;">
-                                            <label>Please mention your requirement regarding Scope / Activity to be certified</label>
-                                            <textarea name="scope_requirement" class="form-control" rows="3" placeholder="Describe the activities, operations, and products/services to be covered in the scope of certification..."><?php echo isset($_POST['scope_requirement']) ? htmlspecialchars($_POST['scope_requirement'], ENT_QUOTES, 'UTF-8') : ''; ?></textarea>
+                                            <label>Please mention your requirement regarding Scope / Activity to be certified <span class="required-label" style="color:#ef4444;">*</span></label>
+                                            <textarea name="scope_requirement" required class="form-control" rows="3" placeholder="Describe the activities, operations, and products/services to be covered in the scope of certification..."><?php echo isset($_POST['scope_requirement']) ? htmlspecialchars($_POST['scope_requirement'], ENT_QUOTES, 'UTF-8') : ''; ?></textarea>
                                         </div>
                                     </div>
                                 </div>
@@ -2662,10 +2681,10 @@ if (isset($_GET['submitted']) && $_GET['submitted'] === '1') {
                                     </div>
                                     <h4>
                                         <span class="nc-section-icon"><i class="fa fa-users"></i></span>
-                                        6. EMPLOYEE STRUCTURE
+                                        6. EMPLOYEE STRUCTURE <span class="required-label" style="color:#ef4444;">*</span>
                                     </h4>
                                     <p style="font-size: 13.5px; color: #64748b; margin-top: -10px; margin-bottom: 18px;">
-                                        Please provide approximate number of employees by department and shift.
+                                        Please provide approximate number of employees by department and shift. At least one applicable employee count is mandatory; unused shifts may be left blank.
                                     </p>
                                     <div class="mobile-table-hint">
                                         <i class="fa fa-arrows-h"></i> Swipe horizontally to view all shifts &amp; enter employees
@@ -2818,15 +2837,15 @@ if (isset($_GET['submitted']) && $_GET['submitted'] === '1') {
                                     </h4>
                                     <div class="row">
                                         <div class="col-md-6 form-group">
-                                            <label>Describe your organization is:</label>
+                                            <label>Describe your organization is: <span class="required-label" style="color:#ef4444;">*</span></label>
                                             <div style="margin-bottom: 8px;">
-                                                <label style="margin-right:20px; font-weight: 500; cursor: pointer;"><input type="radio" name="org_type" value="Manufacturer" <?php echo (isset($_POST['org_type']) && $_POST['org_type'] === 'Manufacturer') ? 'checked' : ''; ?>> Manufacturer</label>
-                                                <label style="font-weight: 500; cursor: pointer;"><input type="radio" name="org_type" value="Service provider" <?php echo (isset($_POST['org_type']) && $_POST['org_type'] === 'Service provider') ? 'checked' : ''; ?>> Service provider</label>
+                                                <label style="margin-right:20px; font-weight: 500; cursor: pointer;"><input type="radio" name="org_type" required value="Manufacturer" <?php echo (isset($_POST['org_type']) && $_POST['org_type'] === 'Manufacturer') ? 'checked' : ''; ?>> Manufacturer</label>
+                                                <label style="font-weight: 500; cursor: pointer;"><input type="radio" name="org_type" required value="Service provider" <?php echo (isset($_POST['org_type']) && $_POST['org_type'] === 'Service provider') ? 'checked' : ''; ?>> Service provider</label>
                                             </div>
                                         </div>
                                         <div class="col-md-6 form-group" style="margin-bottom: 0;">
-                                            <label>Major customers</label>
-                                            <textarea name="major_customers" class="form-control" rows="2" placeholder="List major customers or client industries..."><?php echo isset($_POST['major_customers']) ? htmlspecialchars($_POST['major_customers'], ENT_QUOTES, 'UTF-8') : ''; ?></textarea>
+                                            <label>Major customers <span class="required-label" style="color:#ef4444;">*</span></label>
+                                            <textarea name="major_customers" required class="form-control" rows="2" placeholder="List major customers or client industries..."><?php echo isset($_POST['major_customers']) ? htmlspecialchars($_POST['major_customers'], ENT_QUOTES, 'UTF-8') : ''; ?></textarea>
                                         </div>
                                     </div>
                                 </div>
@@ -2913,20 +2932,20 @@ if (isset($_GET['submitted']) && $_GET['submitted'] === '1') {
                                     </p>
                                     <div class="row">
                                         <div class="col-md-6 form-group">
-                                            <label>Main products</label>
-                                            <textarea name="main_products" class="form-control" rows="2" placeholder="Main products or services offered..."><?php echo isset($_POST['main_products']) ? htmlspecialchars($_POST['main_products'], ENT_QUOTES, 'UTF-8') : ''; ?></textarea>
+                                            <label>Main products <span class="required-label" style="color:#ef4444;">*</span></label>
+                                            <textarea name="main_products" required class="form-control" rows="2" placeholder="Main products or services offered..."><?php echo isset($_POST['main_products']) ? htmlspecialchars($_POST['main_products'], ENT_QUOTES, 'UTF-8') : ''; ?></textarea>
                                         </div>
                                         <div class="col-md-6 form-group">
-                                            <label>Main raw materials used or processed</label>
-                                            <textarea name="raw_materials" class="form-control" rows="2" placeholder="Main raw materials / inputs..."><?php echo isset($_POST['raw_materials']) ? htmlspecialchars($_POST['raw_materials'], ENT_QUOTES, 'UTF-8') : ''; ?></textarea>
+                                            <label>Main raw materials used or processed <span class="required-label" style="color:#ef4444;">*</span></label>
+                                            <textarea name="raw_materials" required class="form-control" rows="2" placeholder="Main raw materials / inputs..."><?php echo isset($_POST['raw_materials']) ? htmlspecialchars($_POST['raw_materials'], ENT_QUOTES, 'UTF-8') : ''; ?></textarea>
                                         </div>
                                         <div class="col-md-12 form-group">
-                                            <label>Operations involved in the service / manufacturing of your product</label>
-                                            <textarea name="operations" class="form-control" rows="2" placeholder="Briefly describe operational workflow / stages..."><?php echo isset($_POST['operations']) ? htmlspecialchars($_POST['operations'], ENT_QUOTES, 'UTF-8') : ''; ?></textarea>
+                                            <label>Operations involved in the service / manufacturing of your product <span class="required-label" style="color:#ef4444;">*</span></label>
+                                            <textarea name="operations" required class="form-control" rows="2" placeholder="Briefly describe operational workflow / stages..."><?php echo isset($_POST['operations']) ? htmlspecialchars($_POST['operations'], ENT_QUOTES, 'UTF-8') : ''; ?></textarea>
                                         </div>
                                         <div class="col-md-12 form-group">
-                                            <label>Processes that are provided by external sources related to the product / service</label>
-                                            <textarea name="external_processes" class="form-control" rows="2" placeholder="Outsourced or third-party processes..."><?php echo isset($_POST['external_processes']) ? htmlspecialchars($_POST['external_processes'], ENT_QUOTES, 'UTF-8') : ''; ?></textarea>
+                                            <label>Processes that are provided by external sources related to the product / service <span class="required-label" style="color:#ef4444;">*</span></label>
+                                            <textarea name="external_processes" required class="form-control" rows="2" placeholder="Outsourced or third-party processes; enter N/A if none..."><?php echo isset($_POST['external_processes']) ? htmlspecialchars($_POST['external_processes'], ENT_QUOTES, 'UTF-8') : ''; ?></textarea>
                                         </div>
                                         <div class="col-md-12 form-group">
                                             <label>Do you have complicated logistics involving more than one building or location where work is carried out?</label>
@@ -3149,7 +3168,7 @@ if (isset($_GET['submitted']) && $_GET['submitted'] === '1') {
 
                                 <div class="submit-action-wrapper">
                                     <div id="required-warning" class="required-warning" style="margin-bottom: 14px;">
-                                        <i class="fa fa-exclamation-triangle"></i> Please fill all required fields marked with *
+                                        <i class="fa fa-exclamation-triangle"></i> Please fill mandatory fields first. Complete all fields marked with *.
                                     </div>
                                     <button type="submit" id="main-submit-btn" class="btn-submit-main submit-btn">
                                         <i class="fa fa-paper-plane"></i>
@@ -3640,7 +3659,7 @@ if (isset($_GET['submitted']) && $_GET['submitted'] === '1') {
                     var parts = line.split(' - ');
                     if (parts.length < 2) continue;
                     var dept = parts[0].trim();
-                    var rest = parts[1].trim();
+                    var rest = parts.slice(1).join(' - ').trim();
                     var row = table.querySelector('tbody tr[data-dept-label="' + dept.replace(/"/g, '\\"') + '"]');
                     if (!row) continue;
                     var items = rest.split(';');
@@ -4089,7 +4108,17 @@ if (isset($_GET['submitted']) && $_GET['submitted'] === '1') {
             }
 
             function validateRequiredFields() {
-                var missing = false;
+                var missing = buildEmployeeStructureText().trim() === '';
+                var firstEmployeeInput = form.querySelector('.emp-input');
+                if (firstEmployeeInput) {
+                    firstEmployeeInput.setCustomValidity(missing ? 'Please fill mandatory fields first. Enter employee counts for the applicable department and shift.' : '');
+                }
+                for (var r = 0; r < requiredFields.length; r++) {
+                    var requiredField = requiredFields[r];
+                    if (requiredField.type !== 'radio' && requiredField.type !== 'checkbox') {
+                        requiredField.setCustomValidity((requiredField.value || '').trim() === '' ? 'Please fill mandatory fields first.' : '');
+                    }
+                }
                 for (var i = 0; i < requiredFields.length; i++) {
                     var f = requiredFields[i];
                     if (f.type === 'radio' || f.type === 'checkbox') {
@@ -4133,6 +4162,15 @@ if (isset($_GET['submitted']) && $_GET['submitted'] === '1') {
                 }
                 validateRequiredFields();
             }
+
+            var employeeInputs = form.querySelectorAll('.emp-input');
+            for (var employeeIndex = 0; employeeIndex < employeeInputs.length; employeeIndex++) {
+                employeeInputs[employeeIndex].addEventListener('input', validateRequiredFields);
+                employeeInputs[employeeIndex].addEventListener('change', validateRequiredFields);
+            }
+            form.addEventListener('invalid', function () {
+                if (requiredWarning) requiredWarning.style.display = 'block';
+            }, true);
 
             function toggleWarning(show) {
                 if (!requiredWarning || !submitBtn) return;
@@ -4185,10 +4223,10 @@ if (isset($_GET['submitted']) && $_GET['submitted'] === '1') {
                 }
 
                 validateRequiredFields();
-                if (submitBtn && submitBtn.disabled) {
+                if (submitBtn && (submitBtn.dataset.missing === '1' || submitBtn.dataset.captchaMissing === '1')) {
                     e.preventDefault();
                     if (submitBtn.dataset.missing === '1') {
-                        alert('Please fill all required fields before submitting.');
+                        alert('Please fill mandatory fields first. Complete all fields marked with *.');
                     } else if (submitBtn.dataset.captchaMissing === '1') {
                         alert('Please complete the captcha before submitting.');
                     }
