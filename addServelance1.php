@@ -15,13 +15,11 @@ if (isset($_POST["servilence_id"]) && !empty($_POST["servilence_id"])) {
     try {
         $service = $_POST['schedule-service-id'];
         $customer = $_POST['schedule-customer-id'];
-        //$scheduleDate = explode('~', $_POST['scheduleDateHidden']);
         $scheduleTime = explode('~', $_POST['scheduleTimeHidden']);
         //print_r($scheduleTime); die;
         $scheduleClause = explode('~', $_POST['scheduleClauseHidden']);
         //print_r($scheduleClause);
         $scheduleActivity = explode('~', $_POST['servelanceActivityHidden']);
-        $scheduleDate = array_filter($scheduleDate);
         //print_r($_POST['scheduleDateHidden']); print_r($scheduleTime); die;
         $scheduleAuditor = explode('~', $_POST['scheduleAuditorHidden']);
         $scheduleDateHidden = $_POST['scheduleDateHidden'];
@@ -48,7 +46,7 @@ if (isset($_POST["servilence_id"]) && !empty($_POST["servilence_id"])) {
         $statement->bindParam(':audate', $_POST['scheduleAuditDate']);
         $statement->bindParam(':servilence_id', $_POST['servilence_id']);
         $statement->bindParam(':preparedby', $_POST['preparedByScheduleI']);
-        $statement->bindParam(':preparedDate', date('Y-m-d', strtotime($_POST['dateStageScheduleI'])));
+        $statement->bindValue(':preparedDate', date('Y-m-d', strtotime($_POST['dateStageScheduleI'])));
 
         $statement->execute();
 
